@@ -1,8 +1,8 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
   "name": "io.github.yourusername/mcp-reddit",
-  "description": "Scrape Reddit without API keys - posts, comments, media from subreddits and users",
-  "version": "0.1.0",
+  "description": "Scrape Reddit without API keys via public RSS feeds - posts and comments from subreddits and users (no scores; Reddit shut down unauthenticated .json access in May 2026)",
+  "version": "0.4.0",
   "packages": [
     {
       "registry_type": "pypi",
@@ -31,12 +31,12 @@
       "description": "Search across all scraped data"
     },
     {
-      "name": "get_top_posts",
-      "description": "Get highest scoring posts"
-    },
-    {
       "name": "list_scraped_sources",
       "description": "List all scraped subreddits/users"
+    },
+    {
+      "name": "scrape_post",
+      "description": "Fetch a specific post by URL"
     }
   ]
 }
