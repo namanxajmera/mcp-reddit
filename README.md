@@ -2,15 +2,22 @@
 
 MCP server for scraping Reddit - **no API keys required**.
 
-Scrapes posts, comments, and media from subreddits and user profiles using old.reddit.com and Libreddit mirrors.
+Scrapes posts and comments from subreddits and user profiles using Reddit's public RSS/Atom feeds.
+
+> [!IMPORTANT]
+> **What changed in v0.4.0:** Reddit shut down unauthenticated `.json` access in May 2026,
+> which broke this project (and every other keyless Reddit scraper). v0.4.0 pivots to
+> Reddit's still-public `.rss` feeds. Still zero API keys - but RSS exposes less data:
+> **no scores, upvote ratios, comment counts, NSFW flags, or comment threading.**
+> Those fields were removed from the data model. Comments are flat, up to 100 per post.
 
 ## Features
 
-- **No API keys** - Scrapes directly, no Reddit API credentials needed
-- **Media downloads** - Images, videos with audio (requires ffmpeg)
+- **No API keys** - Uses public RSS feeds, no Reddit API credentials needed
+- **Posts & comments** - Titles, authors, timestamps, selftext, flat comment bodies
+- **Image previews** - Downloads preview images (videos unavailable via RSS)
 - **Local persistence** - Query scraped data offline
-- **Rich filtering** - By post type, score, keywords
-- **Comments included** - Full thread scraping
+- **Filtering** - By post type and keywords
 
 ## Installation
 
@@ -101,32 +108,36 @@ Or manually in `~/.claude.json`:
 
 ## Available Tools
 
-| Tool                   | Description                                            |
-| ---------------------- | ------------------------------------------------------ |
-| `scrape_subreddit`     | Scrape posts from a subreddit                          |
-| `scrape_user`          | Scrape posts from a user's profile                     |
-| `scrape_post`          | Fetch a specific post by URL (supports media download) |
-| `get_posts`            | Query stored posts with filters                        |
-| `get_comments`         | Query stored comments                                  |
-| `search_reddit`        | Search across all scraped data                         |
-| `get_top_posts`        | Get highest scoring posts                              |
-| `list_scraped_sources` | List all scraped subreddits/users                      |
+| Tool                   | Description                                                  |
+| ---------------------- | ------------------------------------------------------------ |
+| `scrape_subreddit`     | Scrape newest posts from a subreddit                         |
+| `scrape_user`          | Scrape posts from a user's profile                           |
+| `scrape_post`          | Fetch a specific post by URL (supports image download)       |
+| `get_posts`            | Query stored posts with filters                              |
+| `get_comments`         | Query stored comments                                        |
+| `search_reddit`        | Search across all scraped data                               |
+| `list_scraped_sources` | List all scraped subreddits/users                            |
+
+> `get_top_posts` was removed in v0.4.0 - RSS feeds expose no scores to rank by.
+> Calling it returns a JSON error pointing to `get_posts` (newest first) or `search_reddit`.
 
 ## Example Usage
 
 ```
-"Scrape the top 50 posts from r/LocalLLaMA"
+"Scrape the latest 50 posts from r/LocalLLaMA"
 
 "Fetch this post and download the image: https://reddit.com/r/ClaudeAI/comments/abc123/title"
 
 "Search my scraped data for posts about 'fine-tuning'"
-
-"Get the top 10 posts from r/ClaudeAI by score"
 ```
 
 ## Data Storage
 
 Data is stored in `~/.mcp-reddit/data/` by default.
+
+Data scraped with pre-v0.4.0 versions is migrated to the new (narrower) schema
+automatically on the next scrape of that subreddit/user - existing posts and
+comments stay queryable, and the original file is preserved as `*.pre-rss.bak`.
 
 Set `MCP_REDDIT_DATA_DIR` environment variable to customize:
 
@@ -142,21 +153,6 @@ Set `MCP_REDDIT_DATA_DIR` environment variable to customize:
     }
   }
 }
-```
-
-## Optional: Video with Audio
-
-To download Reddit videos with audio, install ffmpeg:
-
-```bash
-# macOS
-brew install ffmpeg
-
-# Ubuntu/Debian
-sudo apt install ffmpeg
-
-# Windows
-choco install ffmpeg
 ```
 
 ## Credits

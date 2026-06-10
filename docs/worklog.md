@@ -5,6 +5,39 @@
 - **ONLY append new entries to the TOP** - never edit or delete older entries
 - **Run `date -u +"%Y-%m-%d %H:%M:%S UTC"` to get the timestamp** - do NOT guess
 
+## 2026-06-10 18:55:03 UTC
+
+**Activity**: Hardened the v0.4.0 RSS pivot after code review
+**What**: Fixed upgrade-path data handling and pagination regressions flagged in review; finalized docs
+**Details**:
+
+- Pre-v0.4 CSVs are now migrated in place to the narrower RSS schema (shared columns kept, original preserved as `*.pre-rss.bak`) so old data stays queryable instead of disappearing
+- Pagination keeps backfilling past already-seen pages; stops only when the `after` cursor fails to advance (covers Reddit re-serving page 1 on bad cursors)
+- `get_top_posts` calls now return a machine-readable JSON tombstone (`removed_in`, `alternatives`) instead of "Unknown tool"
+- Verified extra `min_score` args from old clients pass schema validation and are ignored harmlessly
+- Added regression tests (mocked): legacy migration, stuck-cursor termination, backfill across pages
+- Synced README, server.json, and pyproject keywords with the final tool set
+
+---
+
+## 2026-06-10 18:31:38 UTC
+
+**Activity**: Pivoted from .json endpoints to RSS/Atom feeds (v0.4.0)
+**What**: Reddit shut down unauthenticated .json access (~May 29, 2026), breaking all scraping; rebuilt the fetch layer on Reddit's still-public .rss feeds
+**Details**:
+
+- Verified breakage: old.reddit.com .json returns 403 "blocked"; all 5 redlib mirrors dead
+- New `rss.py`: Atom feed client (stdlib XML/HTML parsers, no new dependencies)
+- Rewrote `scraper.py` on RSS; removed mirror list, video/ffmpeg download code (videos unresolvable via RSS)
+- Guarded pagination: stop when the `after` cursor doesn't advance (Reddit silently re-serves page 1 on bad cursors)
+- Removed fields RSS can't provide (score, upvote_ratio, num_comments, NSFW/spoiler flags, comment threading) - no backward compatibility kept
+- Removed `get_top_posts` tool (nothing to rank by); `search_reddit` now sorts newest-first
+- Fixed NaN-in-JSON bug via `df_records()` helper; preview image downloads still work (preview.redd.it not blocked)
+- All remaining 7 MCP tools tested end-to-end against live Reddit
+- Bumped version to 0.4.0; updated README and server.json
+
+---
+
 ## 2026-01-22 09:03:04 UTC
 
 **Activity**: Added HTTP/SSE transport for remote MCP clients
